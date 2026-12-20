@@ -4,7 +4,7 @@ COPY pom.xml .
 RUN mvn -B dependency:go-offline
 COPY src src
 RUN mvn -B -DskipTests package
-FROM eclipse-temurin:21-jre-jammy
+FROM eclipse-temurin:25-jre-jammy
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* && groupadd -r taskgrid && useradd -r -g taskgrid taskgrid
 WORKDIR /app
 COPY --from=build /build/target/taskgrid-1.0.0.jar app.jar
