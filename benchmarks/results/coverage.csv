@@ -1,0 +1,31 @@
+GROUP,PACKAGE,CLASS,INSTRUCTION_MISSED,INSTRUCTION_COVERED,BRANCH_MISSED,BRANCH_COVERED,LINE_MISSED,LINE_COVERED,COMPLEXITY_MISSED,COMPLEXITY_COVERED,METHOD_MISSED,METHOD_COVERED
+JaCoCo Coverage Report,io.taskgrid.auth,SecurityConfig,176,0,2,0,14,0,16,0,15,0
+JaCoCo Coverage Report,io.taskgrid.auth,AuthController,254,0,22,0,15,0,18,0,7,0
+JaCoCo Coverage Report,io.taskgrid.auth,AuthController.Credentials,9,0,0,0,1,0,1,0,1,0
+JaCoCo Coverage Report,io.taskgrid.auth,Identity,0,24,0,0,0,3,0,3,0,3
+JaCoCo Coverage Report,io.taskgrid.scheduler,OutboxPublisher,111,0,12,0,8,0,9,0,3,0
+JaCoCo Coverage Report,io.taskgrid.scheduler,Scheduler,150,166,8,8,7,17,7,6,1,4
+JaCoCo Coverage Report,io.taskgrid.api,TasksController.Edit,15,0,0,0,1,0,1,0,1,0
+JaCoCo Coverage Report,io.taskgrid.api,Errors,30,0,2,0,4,0,5,0,4,0
+JaCoCo Coverage Report,io.taskgrid.api,RequestFilter,39,0,6,0,5,0,5,0,2,0
+JaCoCo Coverage Report,io.taskgrid.api,OpenApiConfig,36,0,0,0,2,0,2,0,2,0
+JaCoCo Coverage Report,io.taskgrid.api,TasksController,371,418,35,20,12,25,35,9,10,6
+JaCoCo Coverage Report,io.taskgrid.worker,Worker,348,0,24,0,29,0,19,0,7,0
+JaCoCo Coverage Report,io.taskgrid.gateway,Gateway,251,0,34,0,16,0,21,0,4,0
+JaCoCo Coverage Report,io.taskgrid,TaskGridApplication,8,0,0,0,2,0,2,0,2,0
+JaCoCo Coverage Report,io.taskgrid.core,Policy.Candidate,0,15,0,0,0,1,0,1,0,1
+JaCoCo Coverage Report,io.taskgrid.core,Handlers,111,472,22,48,4,32,24,24,2,9
+JaCoCo Coverage Report,io.taskgrid.core,Messaging,38,0,0,0,6,0,6,0,6,0
+JaCoCo Coverage Report,io.taskgrid.core,Handlers.Retryable,4,0,0,0,1,0,1,0,1,0
+JaCoCo Coverage Report,io.taskgrid.core,Json,14,23,0,0,0,4,0,4,0,4
+JaCoCo Coverage Report,io.taskgrid.core,Policy,12,103,7,12,1,10,5,11,0,5
+JaCoCo Coverage Report,io.taskgrid.core,TaskInput,0,30,0,0,0,1,0,1,0,1
+JaCoCo Coverage Report,io.taskgrid.core,TaskStore,41,407,5,27,1,30,6,19,1,8
+JaCoCo Coverage Report,io.taskgrid.core,Handlers.Output,0,9,0,0,0,1,0,1,0,1
+JaCoCo Coverage Report,io.taskgrid.core,Policy.State,0,57,0,0,0,1,0,1,0,1
+JaCoCo Coverage Report,io.taskgrid.core,Wire,0,9,0,0,0,1,0,1,0,1
+JaCoCo Coverage Report,io.taskgrid.monitor,LiveUpdates.new TextWebSocketHandler() {...},100,0,4,0,4,0,6,0,4,0
+JaCoCo Coverage Report,io.taskgrid.monitor,LiveUpdates.Client,12,0,0,0,1,0,1,0,1,0
+JaCoCo Coverage Report,io.taskgrid.monitor,MetricsController,43,154,4,2,2,14,5,4,2,4
+JaCoCo Coverage Report,io.taskgrid.monitor,LiveUpdates,199,0,16,0,16,0,12,0,4,0
+JaCoCo Coverage Report,io.taskgrid.monitor,PrometheusMetrics,102,0,2,0,6,0,5,0,4,0

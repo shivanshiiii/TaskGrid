@@ -1,0 +1,137 @@
+name: taskgrid
+x-backend-env: &backend-env
+  DATABASE_URL: jdbc:postgresql://postgres:5432/taskgrid
+  POSTGRES_USER: ${POSTGRES_USER:-taskgrid}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init-env.py}
+  RABBIT_HOST: rabbitmq
+  RABBIT_USER: ${RABBIT_USER:-taskgrid}
+  RABBIT_PASSWORD: ${RABBIT_PASSWORD:?Run scripts/init-env.py}
+  REDIS_HOST: redis
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?Run scripts/init-env.py}
+  JWT_SECRET: ${JWT_SECRET:?Run scripts/init-env.py}
+  SMTP_HOST: mailpit
+  TASKGRID_DEVELOPMENT: ${TASKGRID_DEVELOPMENT:-false}
+  WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+x-backend: &backend
+  build: ./backend
+  image: taskgrid-backend:1.0.0
+  restart: unless-stopped
+  stop_grace_period: 40s
+  healthcheck:
+    test: ["CMD","curl","-fsS","http://localhost:8080/actuator/health/readiness"]
+    interval: 10s
+    timeout: 4s
+    retries: 12
+    start_period: 45s
+services:
+  postgres:
+    image: postgres:16.8-alpine
+    environment:
+      POSTGRES_DB: taskgrid
+      POSTGRES_USER: ${POSTGRES_USER:-taskgrid}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init-env.py}
+    volumes: [pg-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U $$POSTGRES_USER -d taskgrid"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  redis:
+    image: redis:7.4.2-alpine
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run scripts/init-env.py}
+    command: ["sh","-c","exec redis-server --appendonly yes --requirepass \"$$REDIS_PASSWORD\""]
+    volumes: [redis-data:/data]
+    healthcheck:
+      test: ["CMD-SHELL","REDISCLI_AUTH=$$REDIS_PASSWORD redis-cli ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  rabbitmq:
+    image: rabbitmq:4.0.7-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBIT_USER:-taskgrid}
+      RABBITMQ_DEFAULT_PASS: ${RABBIT_PASSWORD:?Run scripts/init-env.py}
+    volumes: [rabbit-data:/var/lib/rabbitmq]
+    healthcheck:
+      test: ["CMD","rabbitmq-diagnostics","-q","ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  mailpit:
+    image: axllent/mailpit:v1.22.3
+    ports: ["127.0.0.1:8025:8025"]
+    restart: unless-stopped
+  scheduler-service:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      SPRING_PROFILES_ACTIVE: scheduler
+      DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+    depends_on:
+      postgres: {condition: service_healthy}
+      rabbitmq: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  worker-service:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      SPRING_PROFILES_ACTIVE: worker
+      WORKER_CONCURRENCY: ${WORKER_CONCURRENCY:-4}
+    depends_on:
+      scheduler-service: {condition: service_healthy}
+      mailpit: {condition: service_started}
+  monitoring-service:
+    <<: *backend
+    environment:
+      <<: *backend-env
+      SPRING_PROFILES_ACTIVE: monitor
+    depends_on:
+      scheduler-service: {condition: service_healthy}
+  api-gateway:
+    <<: *backend
+    environment:
+      SPRING_PROFILES_ACTIVE: gateway
+      JWT_SECRET: ${JWT_SECRET:?Run scripts/init-env.py}
+      REDIS_HOST: redis
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Run scripts/init-env.py}
+      SCHEDULER_URL: http://scheduler-service:8080
+      MONITORING_URL: http://monitoring-service:8080
+    depends_on:
+      scheduler-service: {condition: service_healthy}
+      monitoring-service: {condition: service_healthy}
+      redis: {condition: service_healthy}
+  frontend:
+    build: ./frontend
+    ports: ["${WEB_BIND:-127.0.0.1}:${WEB_PORT:-3000}:80"]
+    depends_on:
+      api-gateway: {condition: service_healthy}
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    volumes:
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports: ["127.0.0.1:9090:9090"]
+    depends_on:
+      monitoring-service: {condition: service_healthy}
+  grafana:
+    image: grafana/grafana:11.5.2
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?Run scripts/init-env.py}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infrastructure/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    ports: ["127.0.0.1:3001:3000"]
+    depends_on: [prometheus]
+volumes:
+  pg-data:
+  rabbit-data:
+  redis-data:
+  prometheus-data:
+  grafana-data:

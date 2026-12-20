@@ -1,0 +1,4 @@
+# Replace with a domain that you own. Deploy Caddy on the EC2 host.
+taskgrid.example.com {
+    reverse_proxy 127.0.0.1:3000
+}
